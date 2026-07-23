@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Felipe Pinna
+  Licensed under the Apache License, Version 2.0
+-->
+<project name="openfeaturehybris_buildcallbacks">
+
+	<macrodef name="openfeaturehybris_before_build">
+		<sequential/>
+	</macrodef>
+
+</project>

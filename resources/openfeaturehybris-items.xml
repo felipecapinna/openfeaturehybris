@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Felipe Pinna
+  Licensed under the Apache License, Version 2.0
+
+  No custom types in v1. Flags are backed by ConfigurationService / properties.
+  This stub satisfies the coremodule declaration in extensioninfo.xml.
+-->
+<items>
+
+	<itemtypes/>
+
+</items>

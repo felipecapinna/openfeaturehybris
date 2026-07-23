@@ -1,0 +1,47 @@
+# Public repository checks that do NOT require SAP Commerce binaries.
+# Hybris compile / unit tests must be run locally (see CONTRIBUTING.md).
+name: Public checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  public-checks:
+    name: Docs, XML, and hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+
+      - name: Run public repository verification
+        run: bash scripts/verify-public-repo.sh
+
+      - name: Validate workflow YAML
+        run: |
+          python3 - <<'PY'
+          import sys
+          try:
+              import yaml
+          except ImportError:
+              import subprocess
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "--user", "pyyaml"])
+              import yaml
+          path = ".github/workflows/public-checks.yml"
+          with open(path, encoding="utf-8") as f:
+              docs = list(yaml.safe_load_all(f))
+          assert docs and docs[0] is not None, "workflow YAML empty"
+          print(f"OK: parsed {path}")
+          PY
+
+      - name: Remind about platform tests
+        run: |
+          echo "Public CI passed. Remember: SAP Commerce unit tests are not executed here."
+          echo "Contributors must run ant unittests locally before merge when Java code changes."

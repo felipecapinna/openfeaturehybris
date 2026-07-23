@@ -1,0 +1,26 @@
+# Generated / local artifacts for openfeaturehybris
+lib/
+classes/
+eclipsebin/
+gensrc/
+tomcat/
+.project
+.classpath
+.settings/
+*.iml
+.idea/
+
+# Local platform path — never commit (contains machine-specific paths)
+platformhome.properties
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
+
+# Local secrets / env
+.env
+.env.*
+*.pem
+*.key
+secrets/

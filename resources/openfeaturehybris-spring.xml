@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:annotation-config/>
+
+    <alias name="defaultFlagTargetingResolver" alias="flagTargetingResolver"/>
+    <bean id="defaultFlagTargetingResolver"
+          class="dev.openfeature.hybris.provider.FlagTargetingResolver"/>
+
+    <alias name="defaultHybrisConfigFeatureProvider" alias="hybrisConfigFeatureProvider"/>
+    <bean id="defaultHybrisConfigFeatureProvider"
+          class="dev.openfeature.hybris.provider.HybrisConfigFeatureProvider">
+        <property name="configurationService" ref="configurationService"/>
+        <property name="flagPrefix" value="${openfeature.flag.prefix:openfeature.flag.}"/>
+        <property name="targetingResolver" ref="flagTargetingResolver"/>
+    </bean>
+
+    <alias name="defaultCommerceEvaluationContextFactory" alias="commerceEvaluationContextFactory"/>
+    <bean id="defaultCommerceEvaluationContextFactory"
+          class="dev.openfeature.hybris.context.DefaultCommerceEvaluationContextFactory">
+        <property name="userService" ref="userService"/>
+        <property name="sessionService" ref="sessionService"/>
+        <property name="siteSessionAttribute"
+                  value="${openfeature.context.session.site:currentSite}"/>
+        <property name="storeSessionAttribute"
+                  value="${openfeature.context.session.store:currentBaseStore}"/>
+        <property name="currencySessionAttribute"
+                  value="${openfeature.context.session.currency:currentCurrency}"/>
+        <property name="languageSessionAttribute"
+                  value="${openfeature.context.session.language:language}"/>
+        <property name="channelSessionAttribute"
+                  value="${openfeature.context.session.channel:channel}"/>
+        <property name="countrySessionAttribute"
+                  value="${openfeature.context.session.country:country}"/>
+        <property name="regionSessionAttribute"
+                  value="${openfeature.context.session.region:region}"/>
+        <!-- Optional: inject a list of EvaluationContextEnricher beans to extend context. -->
+        <property name="enrichers">
+            <list/>
+        </property>
+    </bean>
+
+    <!--
+      Swap this bean (or override hybrisConfigFeatureProvider) to plug in flagd,
+      LaunchDarkly, Unleash, etc. without changing application call sites.
+    -->
+    <alias name="defaultOpenFeatureHybrisSystemSetup" alias="openFeatureHybrisSystemSetup"/>
+    <bean id="defaultOpenFeatureHybrisSystemSetup"
+          class="dev.openfeature.hybris.setup.OpenFeatureHybrisSystemSetup"
+          init-method="initialize">
+        <property name="featureProvider" ref="hybrisConfigFeatureProvider"/>
+    </bean>
+
+    <alias name="defaultOpenFeatureService" alias="openFeatureService"/>
+    <bean id="defaultOpenFeatureService"
+          class="dev.openfeature.hybris.service.impl.DefaultOpenFeatureService"
+          depends-on="openFeatureHybrisSystemSetup">
+        <property name="openFeatureAPI" ref="openFeatureAPI"/>
+        <property name="evaluationContextFactory" ref="commerceEvaluationContextFactory"/>
+    </bean>
+
+    <alias name="defaultOpenFeatureAPI" alias="openFeatureAPI"/>
+    <bean id="defaultOpenFeatureAPI" class="dev.openfeature.hybris.setup.OpenFeatureAPIFactory"
+          factory-method="getInstance"/>
+
+</beans>

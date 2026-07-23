@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Felipe Pinna
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  Minimal Ant bridge for this SAP Commerce extension.
+  Requires a local Commerce platform install (see CONTRIBUTING.md).
+  The platform may regenerate a fuller build.xml during some builds —
+  keep this project-owned bridge in source control as the public baseline.
+-->
+<project name="openfeaturehybris" default="all">
+	<property file="platformhome.properties"/>
+
+	<!-- Fallback for IDE tooling when platformhome.properties is absent -->
+	<property name="platformhome" location=".."/>
+
+	<import file="${platformhome}/resources/ant/antmacros.xml"/>
+
+	<target name="clean" description="Cleans the extension">
+		<extension_clean extname="${extname}"/>
+	</target>
+
+	<target name="build" description="Builds the extension">
+		<extension_build extname="${extname}"/>
+	</target>
+
+	<target name="all" depends="build" description="Builds the extension"/>
+
+	<target name="checkstyle" description="Runs checkstyle for this extension">
+		<extension_checkstyle extname="${extname}"/>
+	</target>
+
+	<target name="unittests" description="Runs unit tests for this extension">
+		<annotationtests annotations="unittests" extensions="${extname}"/>
+	</target>
+
+	<target name="integrationtests" description="Runs integration tests for this extension">
+		<annotationtests annotations="integrationtests" extensions="${extname}"/>
+	</target>
+
+	<target name="alltests" description="Runs unit and integration tests for this extension">
+		<annotationtests extensions="${extname}" annotations="unittests,demotests,integrationtests"/>
+	</target>
+
+	<target name="updateMavenDependencies"
+	        description="Refreshes lib/ from external-dependencies.xml">
+		<updateMavenDependencies extname="${extname}"/>
+	</target>
+
+	<target name="testMavenDependencies"
+	        description="Compares lib/ with external-dependencies.xml without changing files">
+		<testMavenDependencies extname="${extname}"/>
+	</target>
+</project>

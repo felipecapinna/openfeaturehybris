@@ -1,0 +1,45 @@
+# openfeaturehybris
+
+> OpenFeature integration for SAP Commerce Cloud (Hybris / CCV2): config-backed feature flags and feature toggles with session-aware targeting via ConfigurationService. Independent Apache-2.0 extension; does not bundle SAP Commerce.
+
+## Summary
+
+- Extension name: `openfeaturehybris` (version 0.1.0)
+- Java package: `dev.openfeature.hybris`
+- OpenFeature Java SDK: 1.21.0
+- License: Apache-2.0 (Copyright 2026 Felipe Pinna)
+- Distribution: source copy into `<HYBRIS_HOME>/bin/custom/openfeaturehybris`
+
+## Capabilities
+
+- Flags: `openfeature.flag.<key>=value`
+- Targeting: `openfeature.flag.<key>.when.<dimension>.<value>=value`
+- Dimensions (precedence): user, group, store, site, channel, currency, language, country, region, anonymous
+- Types via OpenFeatureService: boolean, string, integer, double
+- Object/JSON flags: opaque strings via OpenFeature Client until ROADMAP item lands
+- Spring beans: openFeatureService, openFeatureAPI, hybrisConfigFeatureProvider, commerceEvaluationContextFactory, openFeatureHybrisSystemSetup, flagTargetingResolver
+
+## Limits
+
+- Requires a licensed SAP Commerce platform to build and test (verified on 2211.43)
+- No storefront/OCC adapters in v1
+- No remote providers shipped; swap via Spring
+- GitHub CI does not run Hybris unit tests
+
+## Docs
+
+- [README.md](README.md): install, usage, architecture, troubleshooting
+- [CONTRIBUTING.md](CONTRIBUTING.md): local platform setup and tests
+- [ROADMAP.md](ROADMAP.md): planned features
+- [CHANGELOG.md](CHANGELOG.md): release history
+- [SECURITY.md](SECURITY.md): vulnerability reporting
+- [LICENSE](LICENSE) / [NOTICE](NOTICE): licensing and attribution
+
+## Key source paths
+
+- `src/dev/openfeature/hybris/provider/HybrisConfigFeatureProvider.java`
+- `src/dev/openfeature/hybris/provider/FlagTargetingResolver.java`
+- `src/dev/openfeature/hybris/context/DefaultCommerceEvaluationContextFactory.java`
+- `src/dev/openfeature/hybris/service/OpenFeatureService.java`
+- `resources/openfeaturehybris-spring.xml`
+- `external-dependencies.xml`

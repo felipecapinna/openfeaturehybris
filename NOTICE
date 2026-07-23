@@ -1,0 +1,30 @@
+openfeaturehybris
+Copyright 2026 Felipe Pinna
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+---
+
+This product depends on:
+
+  OpenFeature Java SDK
+  Copyright OpenFeature Maintainers
+  Licensed under the Apache License, Version 2.0
+  https://github.com/open-feature/java-sdk
+
+---
+
+Trademarks / non-affiliation
+
+  "SAP", "SAP Commerce", "SAP Commerce Cloud", and "Hybris" are trademarks
+  of SAP SE or its affiliates. This project is an independent open-source
+  integration and is not affiliated with, endorsed by, or sponsored by SAP SE.
+
+  "OpenFeature" is a trademark of its respective owners. This project is an
+  independent community integration for SAP Commerce and is not an official
+  OpenFeature product unless listed by the OpenFeature project.
+
+This repository distributes only the openfeaturehybris extension source.
+It does not include, redistribute, or grant rights to proprietary SAP
+Commerce platform binaries, schemas, or documentation.

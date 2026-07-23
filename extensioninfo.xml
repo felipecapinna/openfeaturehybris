@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  Copyright 2026 Felipe Pinna
+  Licensed under the Apache License, Version 2.0
+-->
+<extensioninfo>
+
+	<extension abstractclassprefix="Generated"
+	           classprefix="Openfeaturehybris"
+	           jaloLogicFree="true"
+	           name="openfeaturehybris"
+	           usemaven="true"
+	           version="0.1.0">
+
+		<!-- Platform / servicelayer only — no commerce or project extensions required. -->
+		<coremodule generated="true"
+		            manager="dev.openfeature.hybris.jalo.OpenfeaturehybrisManager"
+		            packageroot="dev.openfeature.hybris"/>
+
+	</extension>
+
+</extensioninfo>
