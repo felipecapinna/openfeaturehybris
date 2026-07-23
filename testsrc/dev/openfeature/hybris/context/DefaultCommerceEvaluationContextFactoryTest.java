@@ -4,11 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.platform.core.model.security.PrincipalGroupModel;
 import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.session.Session;
 import de.hybris.platform.servicelayer.session.SessionService;
@@ -76,9 +76,9 @@ public class DefaultCommerceEvaluationContextFactoryTest {
         when(userService.getCurrentUser()).thenReturn(user);
         when(userService.isAnonymousUser(user)).thenReturn(false);
         when(user.getUid()).thenReturn("customer@example.com");
-        when(user.getGroups()).thenReturn(new HashSet<>(Arrays.asList(
-                group("zeta"),
-                group("alpha"))));
+        // Avoid mocking PrincipalGroupModel#getUid (often final in Hybris models).
+        doReturn(new HashSet<>(Arrays.asList(new GroupLike("zeta"), new GroupLike("alpha")))).when(user)
+                .getGroups();
 
         final EvaluationContext ctx = factory.createContext();
 
@@ -157,10 +157,16 @@ public class DefaultCommerceEvaluationContextFactoryTest {
         assertNull(DefaultCommerceEvaluationContextFactory.toContextString(new Object()));
     }
 
-    private static PrincipalGroupModel group(final String uid) {
-        final PrincipalGroupModel group = mock(PrincipalGroupModel.class);
-        when(group.getUid()).thenReturn(uid);
-        return group;
+    public static final class GroupLike {
+        private final String uid;
+
+        public GroupLike(final String uid) {
+            this.uid = uid;
+        }
+
+        public String getUid() {
+            return uid;
+        }
     }
 
     public static final class SiteLike {

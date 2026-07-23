@@ -98,8 +98,6 @@ public class HybrisConfigFeatureProviderTest {
 
     @Test
     public void siteOverrideReturnsTargetingMatchReason() {
-        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(true);
-        when(configuration.getString(PROPERTY_KEY)).thenReturn("false");
         when(configuration.containsKey(SITE_OVERRIDE_KEY)).thenReturn(true);
         when(configuration.getString(SITE_OVERRIDE_KEY)).thenReturn("true");
 

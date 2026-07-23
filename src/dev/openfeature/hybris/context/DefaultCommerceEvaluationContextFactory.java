@@ -145,9 +145,10 @@ public class DefaultCommerceEvaluationContextFactory implements CommerceEvaluati
             return Collections.emptyList();
         }
         final List<String> uids = new ArrayList<>(groups.size());
-        for (final PrincipalGroupModel group : groups) {
-            if (group != null && group.getUid() != null && !group.getUid().isEmpty()) {
-                uids.add(group.getUid());
+        for (final Object group : groups) {
+            final String uid = toContextString(group);
+            if (uid != null && !uid.isEmpty()) {
+                uids.add(uid);
             }
         }
         Collections.sort(uids);
