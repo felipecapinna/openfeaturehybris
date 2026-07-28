@@ -6,6 +6,7 @@ import dev.openfeature.sdk.Client;
 import dev.openfeature.sdk.EvaluationContext;
 import dev.openfeature.sdk.ImmutableContext;
 import dev.openfeature.sdk.OpenFeatureAPI;
+import dev.openfeature.sdk.Value;
 
 /**
  * Default {@link OpenFeatureService} delegating to the global OpenFeature client.
@@ -67,6 +68,17 @@ public class DefaultOpenFeatureService implements OpenFeatureService {
     public double getDoubleValue(final String flagKey, final double defaultValue,
             final EvaluationContext context) {
         return client().getDoubleValue(flagKey, defaultValue, context);
+    }
+
+    @Override
+    public Value getObjectValue(final String flagKey, final Value defaultValue) {
+        return getObjectValue(flagKey, defaultValue, currentContext());
+    }
+
+    @Override
+    public Value getObjectValue(final String flagKey, final Value defaultValue,
+            final EvaluationContext context) {
+        return client().getObjectValue(flagKey, defaultValue, context);
     }
 
     private EvaluationContext currentContext() {

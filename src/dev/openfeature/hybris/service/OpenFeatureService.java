@@ -1,6 +1,7 @@
 package dev.openfeature.hybris.service;
 
 import dev.openfeature.sdk.EvaluationContext;
+import dev.openfeature.sdk.Value;
 
 /**
  * Convenience facade over the OpenFeature client for SAP Commerce services.
@@ -24,4 +25,8 @@ public interface OpenFeatureService {
     double getDoubleValue(String flagKey, double defaultValue);
 
     double getDoubleValue(String flagKey, double defaultValue, EvaluationContext context);
+
+    Value getObjectValue(String flagKey, Value defaultValue);
+
+    Value getObjectValue(String flagKey, Value defaultValue, EvaluationContext context);
 }

@@ -7,7 +7,7 @@ See [README.md](README.md) for current install and usage. Community packaging pr
 ## Near-term (still config-only, raise quality)
 
 1. **Evaluation context** — ~~Use site, user, base store, currency, or session attributes so the same flag can differ by channel/persona (context is accepted but ignored in v1).~~ **Done:** session/user context factory + `.when.<dimension>.<value>` property overrides with precedence.
-2. **JSON object flags** — Parse structured `Value`s instead of opaque strings in `HybrisConfigFeatureProvider`.
+2. **JSON object flags** — ~~Parse structured `Value`s instead of opaque strings in `HybrisConfigFeatureProvider`.~~ **Done:** JSON config strings parse to OpenFeature `Value` (structures/lists/primitives); `OpenFeatureService.getObjectValue` facade.
 3. **Hooks / telemetry** — OpenFeature hooks for logging, metrics, or audit of evaluations (who, which flag, reason, default-vs-resolved).
 4. **Broader tests** — Service-layer unit tests, type-mismatch/double/string coverage, and a thin integration test against `ConfigurationService`.
 5. **HAC / Backoffice UX** — List flags under `openfeature.flag.*`, show current values, maybe a “preview evaluation” with sample context.
@@ -27,4 +27,4 @@ See [README.md](README.md) for current install and usage. Community packaging pr
 
 ## Suggested next move
 
-Highest leverage next: **JSON objects** and **hooks**, then richer targeting (percentage / allowlists) before item types or third-party providers.
+Highest leverage next: **hooks / telemetry**, then richer targeting (percentage / allowlists) before item types or third-party providers.

@@ -15,8 +15,8 @@
 - Flags: `openfeature.flag.<key>=value`
 - Targeting: `openfeature.flag.<key>.when.<dimension>.<value>=value`
 - Dimensions (precedence): user, group, store, site, channel, currency, language, country, region, anonymous
-- Types via OpenFeatureService: boolean, string, integer, double
-- Object/JSON flags: opaque strings via OpenFeature Client until ROADMAP item lands
+- Types via OpenFeatureService: boolean, string, integer, double, object (JSON)
+- Object/JSON flags: config JSON strings parsed to OpenFeature Value (Structure/list/primitive)
 - Spring beans: openFeatureService, openFeatureAPI, hybrisConfigFeatureProvider, commerceEvaluationContextFactory, openFeatureHybrisSystemSetup, flagTargetingResolver
 
 ## Limits
@@ -38,6 +38,7 @@
 ## Key source paths
 
 - `src/dev/openfeature/hybris/provider/HybrisConfigFeatureProvider.java`
+- `src/dev/openfeature/hybris/provider/JsonToValueConverter.java`
 - `src/dev/openfeature/hybris/provider/FlagTargetingResolver.java`
 - `src/dev/openfeature/hybris/context/DefaultCommerceEvaluationContextFactory.java`
 - `src/dev/openfeature/hybris/service/OpenFeatureService.java`

@@ -6,6 +6,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
+import java.util.Collections;
+
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 
@@ -22,6 +25,8 @@ import dev.openfeature.sdk.ErrorCode;
 import dev.openfeature.sdk.ImmutableContext;
 import dev.openfeature.sdk.ProviderEvaluation;
 import dev.openfeature.sdk.Reason;
+import dev.openfeature.sdk.Structure;
+import dev.openfeature.sdk.Value;
 
 @UnitTest
 @RunWith(MockitoJUnitRunner.class)
@@ -120,5 +125,90 @@ public class HybrisConfigFeatureProviderTest {
 
         assertTrue(evaluation.getValue());
         assertEquals(Reason.STATIC.toString(), evaluation.getReason());
+    }
+
+    @Test
+    public void objectPresentParsesJsonStructure() {
+        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(true);
+        when(configuration.getString(PROPERTY_KEY))
+                .thenReturn("{\"enabled\":true,\"discount\":10,\"labels\":[\"a\",\"b\"]}");
+
+        final ProviderEvaluation<Value> evaluation =
+                provider.getObjectEvaluation(FLAG_KEY, new Value(), new ImmutableContext());
+
+        assertNull(evaluation.getErrorCode());
+        assertEquals(Reason.STATIC.toString(), evaluation.getReason());
+        assertTrue(evaluation.getValue().isStructure());
+        final Structure structure = evaluation.getValue().asStructure();
+        assertTrue(structure.getValue("enabled").asBoolean());
+        assertEquals(Integer.valueOf(10), structure.getValue("discount").asInteger());
+        assertEquals(Arrays.asList(new Value("a"), new Value("b")), structure.getValue("labels").asList());
+    }
+
+    @Test
+    public void objectNestedAndArrayRootParse() {
+        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(true);
+        when(configuration.getString(PROPERTY_KEY)).thenReturn("{\"meta\":{\"id\":\"x\"}}");
+
+        final ProviderEvaluation<Value> nested =
+                provider.getObjectEvaluation(FLAG_KEY, new Value(), new ImmutableContext());
+        assertEquals("x", nested.getValue().asStructure().getValue("meta").asStructure().getValue("id").asString());
+
+        when(configuration.getString(PROPERTY_KEY)).thenReturn("[1,2]");
+        final ProviderEvaluation<Value> array =
+                provider.getObjectEvaluation(FLAG_KEY, new Value(), new ImmutableContext());
+        assertTrue(array.getValue().isList());
+        assertEquals(Integer.valueOf(1), array.getValue().asList().get(0).asInteger());
+    }
+
+    @Test
+    public void objectPrimitiveRootParses() {
+        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(true);
+        when(configuration.getString(PROPERTY_KEY)).thenReturn("\"hello\"");
+
+        final ProviderEvaluation<Value> evaluation =
+                provider.getObjectEvaluation(FLAG_KEY, new Value(), new ImmutableContext());
+
+        assertEquals("hello", evaluation.getValue().asString());
+        assertNull(evaluation.getErrorCode());
+    }
+
+    @Test
+    public void objectInvalidReturnsDefault() {
+        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(true);
+        when(configuration.getString(PROPERTY_KEY)).thenReturn("not-json");
+        final Value defaultValue =
+                new Value(Structure.mapToStructure(Collections.<String, Object>singletonMap("fallback", Boolean.TRUE)));
+
+        final ProviderEvaluation<Value> evaluation =
+                provider.getObjectEvaluation(FLAG_KEY, defaultValue, new ImmutableContext());
+
+        assertEquals(defaultValue, evaluation.getValue());
+        assertEquals(ErrorCode.TYPE_MISMATCH, evaluation.getErrorCode());
+    }
+
+    @Test
+    public void objectMissingReturnsDefault() {
+        when(configuration.containsKey(PROPERTY_KEY)).thenReturn(false);
+        final Value defaultValue = new Value("default");
+
+        final ProviderEvaluation<Value> evaluation =
+                provider.getObjectEvaluation(FLAG_KEY, defaultValue, new ImmutableContext());
+
+        assertEquals(defaultValue, evaluation.getValue());
+        assertEquals(ErrorCode.FLAG_NOT_FOUND, evaluation.getErrorCode());
+    }
+
+    @Test
+    public void objectSiteOverrideReturnsTargetingMatchReason() {
+        when(configuration.containsKey(SITE_OVERRIDE_KEY)).thenReturn(true);
+        when(configuration.getString(SITE_OVERRIDE_KEY)).thenReturn("{\"discount\":20}");
+
+        final ProviderEvaluation<Value> evaluation = provider.getObjectEvaluation(FLAG_KEY, new Value(),
+                new EvaluationContextBuilder().put(EvaluationContextKeys.SITE, "electronics").build());
+
+        assertEquals(Integer.valueOf(20), evaluation.getValue().asStructure().getValue("discount").asInteger());
+        assertEquals(Reason.TARGETING_MATCH.toString(), evaluation.getReason());
+        assertNull(evaluation.getErrorCode());
     }
 }

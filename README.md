@@ -18,7 +18,7 @@ It wires the [OpenFeature Java SDK](https://openfeature.dev/docs/reference/sdks/
 - Config-backed flags via `openfeature.flag.<key>=...`
 - Context overrides: `openfeature.flag.<key>.when.<dimension>.<value>=...`
 - Session/user evaluation context (site, store, groups, anonymous, …)
-- `OpenFeatureService` facade for boolean / string / int / double
+- `OpenFeatureService` facade for boolean / string / int / double / object (JSON)
 - Direct access to `OpenFeatureAPI` / OpenFeature `Client`
 - Provider swap path without changing application call sites
 
@@ -93,7 +93,11 @@ openfeature.flag.checkout.v2.when.store.uk=true
 openfeature.flag.banner.text=Welcome
 openfeature.flag.retry.count=3
 openfeature.flag.timeout.seconds=1.5
+openfeature.flag.promo.config={"enabled":true,"discount":10,"labels":["a","b"]}
+openfeature.flag.promo.config.when.site.electronics={"enabled":true,"discount":20}
 ```
+
+Object flags are JSON strings parsed into OpenFeature `Value` (maps, lists, nested structures, or primitives). Prefer HAC → Configuration for complex JSON to avoid `.properties` escaping issues.
 
 Optional: change the prefix with `openfeature.flag.prefix` (see `project.properties`).
 
@@ -102,8 +106,12 @@ Optional: change the prefix with `openfeature.flag.prefix` (see `project.propert
 ### `OpenFeatureService` (recommended)
 
 ```java
+import java.util.Collections;
+import java.util.Map;
 import javax.annotation.Resource;
 import dev.openfeature.hybris.service.OpenFeatureService;
+import dev.openfeature.sdk.Structure;
+import dev.openfeature.sdk.Value;
 
 @Resource
 private OpenFeatureService openFeatureService;
@@ -119,6 +127,10 @@ public void placeOrder() {
     String banner = openFeatureService.getStringValue("banner.text", "Welcome");
     int retries = openFeatureService.getIntegerValue("retry.count", 3);
     double timeout = openFeatureService.getDoubleValue("timeout.seconds", 1.0);
+
+    Value defaultPromo = new Value(Structure.mapToStructure(Collections.singletonMap("enabled", false)));
+    Value promo = openFeatureService.getObjectValue("promo.config", defaultPromo);
+    Map<String, Object> promoMap = promo.asStructure().asObjectMap();
 }
 ```
 
@@ -135,7 +147,6 @@ private OpenFeatureAPI openFeatureAPI;
 public void example() {
     Client client = openFeatureAPI.getClient();
     String banner = client.getStringValue("banner.text", "Welcome");
-    // Object / JSON flags: use the Client. v1 returns opaque strings until JSON parsing lands (see ROADMAP).
 }
 ```
 
@@ -249,6 +260,7 @@ GitHub-hosted CI cannot run these tests (SAP Commerce is proprietary). Public CI
 | Symptom | Check |
 |---------|--------|
 | Flag always returns default | Property name and `openfeature.flag.prefix`; HAC / `local.properties` reload |
+| Object flag returns default with type mismatch | Valid JSON in the property value; prefer HAC for complex payloads |
 | Context override ignored | Dimension spelling and precedence; session attribute names in `project.properties` |
 | `openFeatureService` null / not ready | Extension registered; bean depends on `openFeatureHybrisSystemSetup` init |
 | SDK classes missing | `usemaven="true"` and `ant clean all` so `lib/` receives `dev.openfeature:sdk` |
@@ -265,7 +277,7 @@ openfeaturehybris/
     openfeaturehybris-items.xml
   src/dev/openfeature/hybris/
     context/          # keys, builder, session factory, enricher SPI
-    provider/         # HybrisConfigFeatureProvider, FlagTargetingResolver
+    provider/         # HybrisConfigFeatureProvider, FlagTargetingResolver, JsonToValueConverter
     service/OpenFeatureService.java
     service/impl/DefaultOpenFeatureService.java
     setup/OpenFeatureHybrisSystemSetup.java

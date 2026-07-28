@@ -28,6 +28,7 @@ public class HybrisConfigFeatureProvider implements FeatureProvider {
     private ConfigurationService configurationService;
     private String flagPrefix = OpenFeatureHybrisConstants.DEFAULT_FLAG_PREFIX;
     private FlagTargetingResolver targetingResolver = new FlagTargetingResolver();
+    private JsonToValueConverter jsonToValueConverter = new JsonToValueConverter();
 
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
@@ -105,8 +106,9 @@ public class HybrisConfigFeatureProvider implements FeatureProvider {
         if (!resolved.isPresent()) {
             return notFound(defaultValue);
         }
-        // Objects remain opaque strings until JSON Value parsing is added.
-        return value(new Value(resolved.getRaw()), resolved.isTargetingMatch());
+        return jsonToValueConverter.convert(resolved.getRaw())
+                .map(parsed -> value(parsed, resolved.isTargetingMatch()))
+                .orElseGet(() -> typeMismatch(defaultValue, "Expected JSON object, got: " + resolved.getRaw()));
     }
 
     /**
